@@ -159,6 +159,15 @@ export async function createShopRouter(o = {}) {
     res.json({ ok: true, updated: Number(rows[0].updated) });
   }));
 
+  // Deletes the account, its saved data and every sign-in, after checking the password again.
+  router.post("/me/delete", meMw, wrap(async (req, res) => {
+    if (!loginLimit(req.ip + "|delete|" + req.user.id)) throw new HttpError(429, "too_many", "Too many attempts. Try again in a few minutes.");
+    if (!(await checkPassword(String(req.body?.password || ""), req.user.pw))) throw new HttpError(401, "bad_password", "That password is not right.");
+    await pool.query("DELETE FROM shop_sessions WHERE user_id = $1", [req.user.id]);
+    await pool.query("DELETE FROM shop_users WHERE id = $1", [req.user.id]);
+    res.json({ ok: true });
+  }));
+
   // For the shop owner: customers with their orders and subscriptions. Needs SHOP_ADMIN_KEY.
   router.get("/admin/customers", wrap(async (req, res) => {
     const k = bearer(req);

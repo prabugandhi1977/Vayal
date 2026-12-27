@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete your account · Vayal வயல்</title>
+<meta name="theme-color" content="#1E5C38"><link rel="icon" type="image/png" href="/assets/app/icon-192.png">
+<style>
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:#F2F5EC;color:#16201A}
+main{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:8px}header img{width:44px;height:44px;border-radius:10px}
+h1{font-size:1.6rem;margin:.2em 0}a{color:#1E5C38}.muted{color:#5C6B60;font-size:.92rem}
+form{background:#fff;border:1px solid #E1E7D8;border-radius:14px;padding:18px;display:grid;gap:12px;margin-top:18px}
+label{display:grid;gap:4px;font-weight:600;font-size:.95rem}input{font:inherit;padding:10px 12px;border:1px solid #C9D3BE;border-radius:10px}
+button{font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:#B3261E;color:#fff;cursor:pointer}button:disabled{opacity:.6}
+#msg{min-height:1.4em;margin:0}.err{color:#B3261E}.ok{color:#1E5C38;font-weight:700}
+</style></head><body><main>
+<header><img src="/assets/app/icon-192.png" alt=""><div><b>Vayal வயல்</b><div class="muted">farm to kitchen · Chennai</div></div></header>
+<h1>Delete your Vayal account</h1>
+<p><b>In the app:</b> open <b>Account</b>, then <b>Delete my account</b>, and type your password to confirm.</p>
+<p><b>Here, without the app:</b> enter the email or mobile number and the password of your account below.</p>
+<p class="muted">This deletes your account together with your profile, health preferences, orders, subscriptions, meal plan, points, wallet and farm visit bookings, and signs you out on every device. It happens straight away and can't be undone. Hosting logs are removed by our providers within about 30 days.</p>
+<form id="f">
+  <label>Email or mobile number<input id="id" autocomplete="username" required maxlength="80"></label>
+  <label>Password<input id="pw" type="password" autocomplete="current-password" required maxlength="128"></label>
+  <button id="go">Delete my account</button>
+  <p id="msg" role="status"></p>
+</form>
+<p class="muted">Forgotten your password, or made your account on a device without the server? Message us from the app on WhatsApp, or write to the email on Vayal's Google Play page, from your account's mobile or email, and we'll delete it within 7 days. <a href="/privacy.html">Privacy policy</a> · <a href="/">Back to Vayal</a></p>
+<script>
+const $ = (id) => document.getElementById(id), msg = $("msg");
+const call = async (path, body, token) => {
+  const r = await fetch("/api/shop" + path, { method: "POST", headers: { "content-type": "application/json", ...(token ? { authorization: "Bearer " + token } : {}) }, body: JSON.stringify(body) });
+  const b = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(b.error || "Something went wrong. Please try again."), { code: b.code });
+  return b;
+};
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!confirm("Delete your Vayal account and all its data? This can't be undone.")) return;
+  $("go").disabled = true; msg.className = ""; msg.textContent = "Deleting…";
+  try {
+    const { token } = await call("/login", { id: $("id").value.trim(), password: $("pw").value });
+    await call("/me/delete", { password: $("pw").value }, token);
+    msg.className = "ok"; msg.textContent = "Your account and its data have been deleted.";
+    $("f").querySelectorAll("input").forEach((i) => { i.value = ""; i.disabled = true; });
+  } catch (err) {
+    msg.className = "err";
+    msg.textContent = err.code === "no_database" ? "Accounts on this site are kept on each device. Delete it in the app: Account, then Delete my account." : err.message;
+    $("go").disabled = false;
+  }
+});
+</script>
+</main></body></html>

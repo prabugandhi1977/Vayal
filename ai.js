@@ -7,7 +7,8 @@ const MODEL = process.env.VAYAL_CLAUDE_MODEL || "claude-opus-5-5";
 const EFFORT = process.env.VAYAL_CLAUDE_EFFORT || "low";
 const PER_IP_LIMIT = Number(process.env.AI_REQUESTS_PER_IP_PER_HOUR || 60);
 const DAILY_LIMIT = Number(process.env.AI_REQUESTS_PER_DAY || 2000);
-export const AI_ON = Boolean(process.env.ANTHROPIC_API_KEY);
+// Read on every request, not once at start-up: on Netlify the AI Gateway can supply the key after the code loads.
+export const aiOn = () => Boolean(process.env.ANTHROPIC_API_KEY);
 export const MODEL_NAME = MODEL;
 
 let client = null;
@@ -44,7 +45,7 @@ export function allow(ip) {
 
 /** Why an AI request can't run: {status, code}, or null when it can. */
 export function refuse(ip) {
-  if (!AI_ON) return { status: 503, code: "sampling_disabled" };
+  if (!aiOn()) return { status: 503, code: "sampling_disabled" };
   if (!allow(ip)) return { status: 429, code: "rate_limited" };
   return null;
 }

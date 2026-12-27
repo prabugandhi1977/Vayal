@@ -3,7 +3,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { AI_ON, MODEL_NAME, refuse, checkChatRequest, chatTurn, checkJsonRequest, jsonAnswer } from "./ai.js";
+import { aiOn, MODEL_NAME, refuse, checkChatRequest, chatTurn, checkJsonRequest, jsonAnswer } from "./ai.js";
 import { createAttendanceRouter, explainStartupError } from "./attendance/index.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -13,7 +13,7 @@ const PORT = process.env.PORT || 3000;
 const app = express();
 app.set("trust proxy", 1);
 
-app.get("/api/health", (_req, res) => res.json({ ok: true, ai: AI_ON }));
+app.get("/api/health", (_req, res) => res.json({ ok: true, ai: aiOn() }));
 
 function guard(req, res, next) {
   const no = refuse(req.ip);
@@ -64,4 +64,4 @@ const page = path.join(here, "index.html");
 app.get(["/", "/index.html"], (_req, res) => res.sendFile(page));
 app.use((_req, res) => res.status(404).send("Not found"));
 
-app.listen(PORT, () => console.log(`Vayal listening on :${PORT} (AI ${AI_ON ? `on, ${MODEL_NAME}` : "off: set ANTHROPIC_API_KEY"})`));
+app.listen(PORT, () => console.log(`Vayal listening on :${PORT} (AI ${aiOn() ? `on, ${MODEL_NAME}` : "off: set ANTHROPIC_API_KEY"})`));

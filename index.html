@@ -390,6 +390,10 @@ button.kpi:hover{border-color:var(--leaf)}
 .lvl.hi{background:var(--chili-soft);color:var(--chili)}.lvl.md{background:var(--turmeric-soft);color:color-mix(in srgb,var(--turmeric) 55%,var(--ink))}.lvl.lo{background:var(--leaf-soft);color:var(--leaf)}
 .scroll-x{overflow-x:auto}
 
+/* Netlify's free-plan "Powered by Netlify" badge sits bottom-right and covers the phone tab bar.
+   On phones, lift it to the left of the Ask Mitra button, above the cart bar and tabs. */
+@media (max-width:819px){#nl-badge-frame{left:0!important;right:auto!important;bottom:calc(122px + env(safe-area-inset-bottom,0px))!important}}
+
 /* ---------- wide (web storefront) ---------- */
 @container app (min-width:820px){
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { aiOn, MODEL_NAME, refuse, checkChatRequest, chatTurn, checkJsonRequest, jsonAnswer } from "./ai.js";
 import { createAttendanceRouter, explainStartupError } from "./attendance/index.js";
+import { createShopRouter } from "./shop/index.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -48,6 +49,12 @@ app.post("/api/json", express.json({ limit: "8mb" }), guard, async (req, res) =>
   clearInterval(beat);
   res.end(JSON.stringify(body));
 });
+
+// Customer accounts (shop/index.js). Without a database it answers 503 and the page keeps accounts in the browser.
+try { app.use("/api/shop", await createShopRouter()); } catch (err) {
+  console.error("Server accounts disabled:", err.code || "", err.message);
+  app.use("/api/shop", (_req, res) => res.status(503).json({ code: "no_database", error: "Accounts are kept in the browser on this site." }));
+}
 
 // Attendance module: employees at /attendance/, HR at /attendance/hr.
 // A problem in this optional module (e.g. an unwritable data folder) must not take the storefront down.

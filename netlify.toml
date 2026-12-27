@@ -1,0 +1,41 @@
+# Vayal on Netlify. The storefront, product images and attendance pages are static files on Netlify's CDN (dist/);
+# the AI features and the attendance API are Netlify Functions (netlify/functions), which only use credits while
+# a request runs. Render keeps working too: it runs server.js (see render.yaml).
+[build]
+  command = "npm run build:netlify"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  node_bundler = "esbuild"
+  # Shipped as installed packages rather than bundled: pg has optional native parts, and the AI SDK is large.
+  external_node_modules = ["pg", "@anthropic-ai/sdk", "@simplewebauthn/server", "qrcode", "express"]
+
+# HR page at /attendance/hr, as on the Express server.
+[[redirects]]
+  from = "/attendance/hr"
+  to = "/attendance/hr.html"
+  status = 200
+
+[[headers]]
+  for = "/attendance/*"
+  [headers.values]
+    Permissions-Policy = "camera=(self), geolocation=(self)"
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/attendance/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"

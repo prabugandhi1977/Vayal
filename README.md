@@ -7,22 +7,23 @@
 | Where | Link | AI features |
 |---|---|---|
 | GitHub Pages | https://prabugandhi1977.github.io/Vayal/ | Offline product guide |
+| Netlify | (after setup, see below) | Full AI, via Netlify Functions once `ANTHROPIC_API_KEY` is set |
 | Render | https://vayal.onrender.com | Full AI, via this repo's backend (`server.js`) once `ANTHROPIC_API_KEY` is set |
 | claude.ai | https://claude.ai/artifact/8XiBMeyJ4v1YGdNKysW4t5 | Full AI (Vayal Mitra, photo list, AI meal plan) |
 
-GitHub Pages and Render redeploy automatically when `main` changes.
+GitHub Pages, Netlify and Render redeploy automatically when `main` changes.
 
-## AI backend (Render)
+## AI backend
 
-`server.js` is a small Node server that serves `index.html` and forwards the AI features to Claude (`claude-opus-5-5`) with an API key kept on the server. The browser runs the cart tools itself; the server only relays messages.
+`ai.js` forwards the AI features to Claude (`claude-opus-5-5`) with an API key kept on the server. The browser runs the cart tools itself; the server only relays messages. On Render it runs inside `server.js`; on Netlify, as Functions.
 
 - `GET /api/health`: says whether AI is switched on
 - `POST /api/chat`: one streamed Vayal Mitra turn
 - `POST /api/json`: one JSON answer, optionally about a photo (shopping list, AI meal plan)
 
-Deploy: on Render choose **New → Blueprint**, pick this repo, and paste your Anthropic API key when asked for `ANTHROPIC_API_KEY`. Without a key the site still works and Mitra answers from the built-in product guide.
+Without a key the site still works and Mitra answers from the built-in product guide.
 
-Settings (Render environment variables):
+Settings (environment variables on Netlify or Render):
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -32,11 +33,28 @@ Settings (Render environment variables):
 | `VAYAL_CLAUDE_MODEL` | `claude-opus-5-5` | Model |
 | `VAYAL_CLAUDE_EFFORT` | `low` | Effort level (`low`, `medium`, `high`) |
 
-Limits are kept in memory and reset when the service restarts.
+Limits are kept in memory and reset when the service restarts. On Netlify each function instance counts on its own, so treat them as approximate there.
+
+## Deploy on Netlify
+
+Netlify serves the storefront, product photos and attendance pages from its CDN (`npm run build:netlify` builds `dist/`), and runs the AI features and the attendance API as Functions (`netlify/functions`). Functions use credits only while a request runs, so a normal shop fits in the Free plan's 300 credits a month.
+
+1. In Netlify: **Add new project → Import an existing project → GitHub**, pick this repo. The build settings come from `netlify.toml`.
+2. **Project configuration → Environment variables**, scope **Functions**:
+   - `ANTHROPIC_API_KEY`: your Anthropic key (mark it secret)
+   - for attendance: `ATTENDANCE_DATABASE_URL` (a Postgres address, e.g. a free Neon database; Netlify has no disk to keep data on), `ATTENDANCE_ADMIN_KEY`, and `ATTENDANCE_SECRET` (any long random text). The other settings in the tables are optional.
+3. **Deploys → Trigger deploy**, because functions only see variables from the next deploy.
+4. Make sure visitors don't need a Netlify login: **Team settings → Access & security → Visitor access**, protect deploy previews only, not production.
+
+Differences from Render: the HR live map refreshes every 15 seconds instead of streaming, and a single AI answer must finish within Netlify's function time limit.
+
+## Deploy on Render
+
+Choose **New → Blueprint**, pick this repo, and paste your Anthropic API key when asked for `ANTHROPIC_API_KEY`. Render runs `server.js` (see `render.yaml`).
 
 ## Attendance (face + location)
 
-Employees check in with a face check and a location stamp at `/attendance/`; HR watches live at `/attendance/hr`. Set `ATTENDANCE_ADMIN_KEY` to enable HR sign-in. It also runs standalone or inside other apps. See [attendance/README.md](attendance/README.md).
+Employees check in with a face check and a location stamp at `/attendance/`; HR watches live at `/attendance/hr`. Set `ATTENDANCE_ADMIN_KEY` to enable HR sign-in. With Postgres, each request takes a short database lock, so several copies of the app (Netlify Functions) share the data safely. It also runs standalone or inside other apps. See [attendance/README.md](attendance/README.md).
 
 ## Run locally
 
@@ -65,12 +83,12 @@ Without AI: open `index.html` in a browser. On a wide screen it works as the sto
 - Voice search is not wired up in the web preview.
 - Nutrition figures are rough estimates and health text needs expert review before launch.
 
-On claude.ai the AI features use the artifact runtime (`window.claude`); on Render they use `server.js`. Anywhere else (GitHub Pages, opening the file directly) the app falls back to offline answers.
+On claude.ai the AI features use the artifact runtime (`window.claude`); on Render and Netlify they use this repo's backend (`ai.js`). Anywhere else (GitHub Pages, opening the file directly) the app falls back to offline answers.
 
 
 ## Product photography
 
-Product images are stored locally in `assets/products` and work on both GitHub Pages and Render. The catalogue, product details, cart, subscriptions, and ingredient lists share the same image renderer. Images load lazily and retain an emoji fallback if a file cannot load.
+Product images are stored locally in `assets/products` and work on GitHub Pages, Netlify and Render. The catalogue, product details, cart, subscriptions, and ingredient lists share the same image renderer. Images load lazily and retain an emoji fallback if a file cannot load.
 
 `assets/products/sources.json` records each image source. These are representative ingredient images from TheMealDB, Wikipedia, and public product listings, not photographs of Vayal stock; regional varieties, packaging, and cuts may differ. Confirm image licenses and required credits before commercial publication.
 

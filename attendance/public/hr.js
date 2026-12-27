@@ -8,7 +8,7 @@
   const COLOR = { office: "#2f6b3a", on_duty: "#b45309", remote: "#1d5fa8", checked_out: "#6b6a64", not_in: "#b42318", missed_checkout: "#7c3aed" };
   const root = document.getElementById("app");
   const tok = { get: () => { try { return sessionStorage.getItem(KEY); } catch { return null; } }, set: (v) => { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch {} } };
-  let token = tok.get(), tab = "live", live = { employees: [], offices: [] }, map, layer, selected = null, streamAbort = null, streamOk = false;
+  let token = tok.get(), tab = "live", live = { employees: [], offices: [] }, map, layer, selected = null, streamAbort = null, streamOk = false, polling = false;
 
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -46,6 +46,8 @@
     for (;;) {
       try {
         const res = await fetch(BASE + "/hr/stream", { headers: { authorization: `Bearer ${token}` }, signal });
+        // Hosts without long-lived connections (Netlify Functions) answer 501: refresh every 15 s instead.
+        if (res.status === 501) { polling = true; paintLiveDot(); await new Promise((r) => setTimeout(r, 15000)); if (signal.aborted) return; refreshLive(); continue; }
         if (!res.ok) throw new Error("stream " + res.status);
         streamOk = true; paintLiveDot();
         const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
@@ -67,7 +69,7 @@
     if (name === "status") { const s = JSON.parse(data), i = live.employees.findIndex((e) => e.id === s.id); i >= 0 ? (live.employees[i] = s) : live.employees.push(s); if (tab === "live") paintLive(); }
     if (name === "attempt") { const a = JSON.parse(data); alert(`Face mismatch: ${a.name} (${a.code}) at ${hhmm(a.at)}`); }
   }
-  const paintLiveDot = () => { const d = document.getElementById("live-dot"); if (d) { d.className = "live-dot" + (streamOk ? "" : " off"); d.nextSibling.textContent = streamOk ? "Live" : "Reconnecting…"; } };
+  const paintLiveDot = () => { const d = document.getElementById("live-dot"); if (d) { d.className = "live-dot" + (streamOk || polling ? "" : " off"); d.nextSibling.textContent = streamOk ? "Live" : polling ? "Auto-refresh" : "Reconnecting…"; } };
   async function refreshLive() { try { live = await api("GET", "/hr/live"); if (tab === "live") paintLive(); } catch {} }
 
   /* ---------- layout ---------- */

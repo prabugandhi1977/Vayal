@@ -35,6 +35,13 @@ export function explainStartupError(err) {
   return "Attendance could not start. See the server log line that begins with \"Attendance disabled\".";
 }
 
+/** Static folders the module serves, as [mount path, folder on disk, cache max-age]. */
+export function staticDirs() {
+  const faceDir = path.dirname(require.resolve("@vladmandic/face-api/package.json"));
+  const leafletDir = path.join(path.dirname(require.resolve("leaflet/package.json")), "dist");
+  return [["/vendor/face-api/model", path.join(faceDir, "model"), "30d"], ["/vendor/face-api", path.join(faceDir, "dist"), "7d"], ["/vendor/leaflet", leafletDir, "7d"], ["/ui", path.join(here, "public"), 0]];
+}
+
 class HttpError extends Error {
   constructor(status, code, message, extra = {}) { super(message); this.status = status; this.code = code; this.extra = extra; }
 }
@@ -58,6 +65,7 @@ const newId = () => crypto.randomUUID();
  * @param {string}   [o.origin]        site origin for passkeys, e.g. https://vayal.onrender.com (default: from the request)
  * @param {string}   [o.publicUrl]     address printed in QR codes (default: from the request)
  * @param {string}   [o.webhookUrl]     POST events here, signed with X-Vayal-Signature (HMAC-SHA256 of the body)
+ * @param {boolean}  [o.staticFiles]    serve the pages, face models and map library too (default true; false when a CDN serves them)
  */
 export async function createAttendanceRouter(o = {}) {
   // Storage: your own store, else Postgres when a database URL is set (survives restarts on hosts with temporary disks), else a JSON file.
@@ -123,6 +131,22 @@ export async function createAttendanceRouter(o = {}) {
   /* ---------- router + auth ---------- */
   const router = express.Router();
   router.use((_req, res, next) => { res.set({ "Cache-Control": "no-store", "Permissions-Policy": "camera=(self), geolocation=(self)", "X-Content-Type-Options": "nosniff" }); next(); });
+  // When the store can lock (Postgres), each request works on fresh data under a lock and anything it changed
+  // is saved before the next one starts, so several copies of the app (Netlify Functions) stay consistent.
+  // The live stream and static files skip this: they don't touch the data set, and the stream stays open.
+  if (typeof store.lock === "function") router.use(async (req, res, next) => {
+    if (req.path === "/hr/stream" || /^\/(vendor|ui)\//.test(req.path) || req.path === "/" || req.path === "/hr") return next();
+    let release;
+    try { release = await store.lock(); await store.reload(); } catch (err) { release?.(); return next(err); }
+    let finished = false;
+    const finish = async () => {
+      if (finished) return; finished = true; clearTimeout(guard);
+      try { await store.saveIfChanged(); } catch (err) { console.error("attendance save:", err.message); } finally { await release(); }
+    };
+    const guard = setTimeout(finish, 30e3); // never hold the lock longer than a slow request
+    res.on("finish", finish); res.on("close", finish);
+    next();
+  });
   router.use(express.json({ limit: "400kb" }));
 
   const loginLimiter = makeLimiter(8, 10 * 60e3);
@@ -497,15 +521,13 @@ export async function createAttendanceRouter(o = {}) {
   });
 
   /* ---------- static: UI, self-hosted face models and map library ---------- */
-  const faceDir = path.dirname(require.resolve("@vladmandic/face-api/package.json"));
-  const leafletDir = path.join(path.dirname(require.resolve("leaflet/package.json")), "dist");
-  const st = (dir, maxAge = "7d") => express.static(dir, { dotfiles: "deny", maxAge, index: false });
-  router.use("/vendor/face-api/model", st(path.join(faceDir, "model"), "30d"));
-  router.use("/vendor/face-api", st(path.join(faceDir, "dist")));
-  router.use("/vendor/leaflet", st(leafletDir));
-  router.use("/ui", st(path.join(here, "public"), 0));
-  router.get("/", (req, res) => (req.originalUrl.split("?")[0].endsWith("/") ? res.sendFile(path.join(here, "public", "employee.html")) : res.redirect(301, req.originalUrl.replace(/(\?|$)/, "/$1"))));
-  router.get("/hr", (_req, res) => res.sendFile(path.join(here, "public", "hr.html")));
+  // Off when a CDN serves these files instead (Netlify: see scripts/build-netlify.mjs, which copies STATIC_FILES).
+  if (o.staticFiles !== false) {
+    const st = (dir, maxAge = "7d") => express.static(dir, { dotfiles: "deny", maxAge, index: false });
+    for (const [mount, dir, maxAge] of staticDirs()) router.use(mount, st(dir, maxAge));
+    router.get("/", (req, res) => (req.originalUrl.split("?")[0].endsWith("/") ? res.sendFile(path.join(here, "public", "employee.html")) : res.redirect(301, req.originalUrl.replace(/(\?|$)/, "/$1"))));
+    router.get("/hr", (_req, res) => res.sendFile(path.join(here, "public", "hr.html")));
+  }
 
   router.use((err, _req, res, _next) => {
     if (err instanceof HttpError) return res.status(err.status).json({ code: err.code, error: err.message, ...err.extra });

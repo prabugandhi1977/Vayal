@@ -97,3 +97,17 @@ test("without a database the router says so, and the page keeps accounts in the 
   assert.equal(res.status, 503);
   assert.equal((await res.json()).code, "no_database");
 });
+
+test("a customer can delete their account, with the password", async (t) => {
+  const { call, db } = await boot(t);
+  const a = await call("POST", "/signup", ASHA);
+  const b = await call("POST", "/login", { id: "asha@example.com", password: "secret12" });
+  assert.equal((await call("POST", "/me/delete", { password: "wrong" }, a.body.token)).status, 401);
+  assert.equal((await call("POST", "/me/delete", { password: "secret12" })).status, 401, "needs to be signed in");
+  assert.equal((await call("POST", "/me/delete", { password: "secret12" }, a.body.token)).status, 200);
+  assert.equal((await db.query("SELECT count(*)::int AS n FROM shop_users")).rows[0].n, 0);
+  assert.equal((await db.query("SELECT count(*)::int AS n FROM shop_sessions")).rows[0].n, 0, "every device is signed out");
+  assert.equal((await call("GET", "/me", null, b.body.token)).status, 401);
+  assert.equal((await call("POST", "/login", { id: "asha@example.com", password: "secret12" })).status, 401);
+  assert.equal((await call("POST", "/signup", ASHA)).status, 201, "the same email and mobile can sign up again");
+});

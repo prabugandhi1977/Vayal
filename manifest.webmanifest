@@ -1,0 +1,19 @@
+{
+  "name": "Vayal வயல் · farm to kitchen",
+  "short_name": "Vayal வயல்",
+  "description": "Organic groceries from Tamil Nadu farms, delivered in Chennai. Shop, subscribe, check produce quality and plan meals.",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F5EC",
+  "theme_color": "#1E5C38",
+  "lang": "en-IN",
+  "categories": ["food", "shopping", "lifestyle"],
+  "icons": [
+    { "src": "/assets/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

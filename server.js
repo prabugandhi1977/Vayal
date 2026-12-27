@@ -6,6 +6,7 @@ import express from "express";
 import { aiOn, MODEL_NAME, refuse, checkChatRequest, chatTurn, checkJsonRequest, jsonAnswer } from "./ai.js";
 import { createAttendanceRouter, explainStartupError } from "./attendance/index.js";
 import { createShopRouter } from "./shop/index.js";
+import { assetLinks } from "./assetlinks.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
@@ -67,6 +68,11 @@ try {
 
 // Serve only public image assets and the storefront, never server source.
 app.use("/assets", express.static(path.join(here, "assets"), { dotfiles: "deny", maxAge: "7d" }));
+// Installable app: manifest, service worker, policy pages, and the Google Play app link.
+app.get("/manifest.webmanifest", (_req, res) => res.type("application/manifest+json").sendFile(path.join(here, "manifest.webmanifest")));
+app.get("/sw.js", (_req, res) => res.set("Cache-Control", "no-cache").type("text/javascript").sendFile(path.join(here, "sw.js")));
+for (const f of ["privacy.html", "delete-account.html"]) app.get("/" + f, (_req, res) => res.sendFile(path.join(here, f)));
+app.get("/.well-known/assetlinks.json", (_req, res) => { const a = assetLinks(); a ? res.json(a) : res.status(404).json({ code: "not_set", error: "Set TWA_PACKAGE and TWA_SHA256." }); });
 const page = path.join(here, "index.html");
 app.get(["/", "/index.html"], (_req, res) => res.sendFile(page));
 app.use((_req, res) => res.status(404).send("Not found"));

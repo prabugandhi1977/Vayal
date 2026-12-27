@@ -1,5 +1,9 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Vayal · வயல்</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1E5C38">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/app/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/app/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Mukta+Malar:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -659,6 +663,8 @@ const S={
  q:{pid:"tomato",result:null,img:null,busy:false,ticks:{}}, qchecks:store.get("qchecks",[]),
  admin:null, adm:{q:"",cat:"all"}, fire:store.get("fire",{}), fireKind:"all", fd:store.get("farmDistrict","dindigul"), fcrop:"all", wx:{}, dx:null, offers:store.get("offers",[])
 };
+// Opened from the Google Play app (Trusted Web Activity). Remembered for the visit.
+const IN_APP=(()=>{try{if(document.referrer.startsWith("android-app://")||new URLSearchParams(location.search).get("source")==="play")sessionStorage.setItem("vayal:inApp","1");return sessionStorage.getItem("vayal:inApp")==="1"}catch(e){return false}})();
 function applyTheme(){const r=document.documentElement;if(S.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",S.theme)}
 applyTheme();
 try{const sid=sessionStorage.getItem("vayal:adminSession");if(sid){const x=sid==="owner"?ADM.owner&&{id:"owner",name:ADM.owner.name,role:"owner"}:ADM.staff.find(s=>s.id===sid);if(x)S.admin={id:x.id,name:x.name,role:x.role}}}catch(e){}
@@ -793,7 +799,7 @@ function renderTop(){
 }
 /* Side menu, grouped like an operations console. Each entry: [route, icon, label key, sub-page id, count]. */
 function sideGroups(){const open=S.orders.filter(o=>o.stage<4).length,act=S.subs.filter(s=>s.status==="active").length;
- return [["gShop",[["home","dash","overview"],["shop","grid","shop"],["cart","cart","cart",null,cartCount()],["orders","truck","orders",null,open],["subs","repeat","subs",null,act],["plan","cal","plan"],["crackers","spark","crackersT",null,fireCount()]]],
+ return [["gShop",[["home","dash","overview"],["shop","grid","shop"],["cart","cart","cart",null,cartCount()],["orders","truck","orders",null,open],["subs","repeat","subs",null,act],["plan","cal","plan"],...(IN_APP?[]:[["crackers","spark","crackersT",null,fireCount()]])]],
   ["gQual",[["quality","scan","qScan","scan"],["quality","eye","qGuide","guide"],["quality","check","qHist","history",S.qchecks.length]]],
   ["gFarm",[["farmer","sprout","fSeason","season"],["farmer","bars","fDemand","demand"],["farmer","cloud","fWx","weather"],["farmer","bug","fPest","pests"],["farmer","drop","fInputs","inputs"],["farm","pin","farm"]]],
   ["gAcc",[["account","user","account"],["admin","shield","adminT",null,ADM.wo.filter(w=>w.status==="new").length]]]]}
@@ -820,7 +826,7 @@ function vHome(){
  <div class="tiles">
   <button class="tile" data-a="side" data-r="quality" data-id="scan"><span class="page-ico">${svg("scan")}</span><span><b>${t("quality")}</b><br><span class="small muted">${S.qchecks[0]?`Last check: ${esc(S.qchecks[0].item)}, grade ${esc(S.qchecks[0].grade)} · `:""}Point your camera at produce to check freshness before you buy or accept it.</span></span></button>
   <button class="tile" data-a="side" data-r="farmer" data-id="season"><span class="page-ico" style="background:var(--turmeric-soft);color:color-mix(in srgb,var(--turmeric) 60%,var(--ink))">${svg("sprout")}</span><span><b>${t("farmer")}</b><br><span class="small muted">${farmerTeaser()}</span></span></button>
-  <button class="tile" data-a="side" data-r="crackers"><span class="page-ico" style="background:var(--chili-soft);color:var(--chili)">${svg("spark")}</span><span><b>${t("crackersT")}</b><br><span class="small muted">Green crackers from Sivakasi: make an estimate list and collect at the licensed dealer. Snacks like murukku and thattai are in the shop.</span></span></button>
+  ${IN_APP?"":`<button class="tile" data-a="side" data-r="crackers"><span class="page-ico" style="background:var(--chili-soft);color:var(--chili)">${svg("spark")}</span><span><b>${t("crackersT")}</b><br><span class="small muted">Green crackers from Sivakasi: make an estimate list and collect at the licensed dealer. Snacks like murukku and thattai are in the shop.</span></span></button>`}
   <button class="tile" data-a="shopCat" data-v="snacks"><span class="page-ico" style="background:var(--turmeric-soft);color:color-mix(in srgb,var(--turmeric) 60%,var(--ink))">${svg("grid")}</span><span><b>Crackers &amp; snacks</b><br><span class="small muted">Kai murukku, thattai, ribbon pakoda, millet sev and the Deepavali snack hamper.</span></span></button>
  </div>
  ${subTmr.length?`<section class="card pad between"><div class="row" style="gap:12px">${svg("repeat",'width="22" height="22" style="color:var(--leaf)"')}<div><b>Tomorrow ${esc(subTmr[0].slot)}</b><p class="small muted">${subTmr.map(s=>esc(PM[s.pid].en)+" × "+s.q).join(", ")}</p></div></div><div class="row"><button class="pill-btn" data-a="skipTmr">Skip tomorrow</button><button class="link" data-a="go" data-r="subs">Manage</button></div></section>`:""}
@@ -1048,9 +1054,10 @@ function vAccount(){
   ${[["harvest","Harvest alerts","New seasonal arrivals from your favourite farms"],["subs","Subscription reminders","Night-before reminder to skip or change"],["whatsapp","WhatsApp order updates","Tracking and invoice on WhatsApp"]].map(([k,l,d])=>`<label class="toggle"><span><b>${l}</b><br><span class="small muted">${d}</span></span><input class="sw" type="checkbox" id="n-${k}" data-in="notif" data-v="${k}" ${pr.notif[k]?"checked":""}></label>`).join("")}
  </section>
  <section class="card pad"><h2>Saved addresses</h2>${ADDR.map((a,i)=>`<div class="toggle"><span><b>${esc(a.lbl)}</b><br><span class="small muted">${esc(a.line)}</span></span>${S.addr===i?`<span class="chip good">Default</span>`:`<button class="link" data-a="setAddr" data-v="${i}">Make default</button>`}</div>`).join("")}</section>
- <p class="tiny muted">Vayal is a prototype. Health information is general guidance, not medical advice.</p>`;
+ ${u?`<section class="card pad between" style="flex-wrap:wrap;gap:10px"><div><h2>Delete your account</h2><p class="small muted">Removes your account, profile, orders and subscriptions${u.srv?" from Vayal's server":" from this browser"}. This can't be undone.</p></div><button class="btn ghost" data-a="delAcct" style="color:var(--chili)">Delete my account</button></section>`:""}
+ <p class="tiny muted">Vayal is a prototype. Health information is general guidance, not medical advice. <a href="/privacy.html">Privacy policy</a> · <a href="/delete-account.html">Account deletion</a></p>`;
 }
-const VIEWS={home:vHome,shop:vShop,product:()=>vProduct(S.route.id),cart:vCart,checkout:vCheckout,track:()=>vTrack(S.route.id),orders:vOrders,subs:vSubs,plan:vPlan,recipe:()=>vRecipe(S.route.id),account:vAccount,farm:()=>vFarm(),quality:()=>vQuality(),farmer:()=>vFarmer(),crackers:()=>vCrackers(),admin:()=>vAdmin()};
+const VIEWS={home:vHome,shop:vShop,product:()=>vProduct(S.route.id),cart:vCart,checkout:vCheckout,track:()=>vTrack(S.route.id),orders:vOrders,subs:vSubs,plan:vPlan,recipe:()=>vRecipe(S.route.id),account:vAccount,farm:()=>vFarm(),quality:()=>vQuality(),farmer:()=>vFarmer(),crackers:()=>IN_APP?vHome():vCrackers(),admin:()=>vAdmin()};
 </script>
 
 <script>
@@ -1180,7 +1187,7 @@ Style: warm and brief (under 120 words unless a full recipe is asked). Use "- " 
 Language: UI language is ${S.lang==="ta"?"Tamil: reply in Tamil":"English"}. If the user writes in Tamil script reply in Tamil. Tanglish input: reply in English and give Tamil names in brackets.
 Only recommend products from the catalogue below, with ₹ prices. If something isn't stocked, say so and suggest the closest item.
 Health: give general, evidence-based nutrition information. Never diagnose, never promise cures. For medical conditions (diabetes, BP, kidney, pregnancy, infants) add one short line to check portions with their doctor. Respect the user's profile: flag allergen or diet conflicts clearly.
-Firecrackers: Vayal can't sell or deliver them online. For Deepavali crackers, point the user to the Deepavali crackers page in the menu to make an estimate list and pay and collect at the licensed dealer. Never add firecrackers to the cart.
+${IN_APP?"Firecrackers: Vayal doesn't sell them. Never add firecrackers to the cart.":"Firecrackers: Vayal can't sell or deliver them online. For Deepavali crackers, point the user to the Deepavali crackers page in the menu to make an estimate list and pay and collect at the licensed dealer. Never add firecrackers to the cart."}
 Actions: when the user asks to add/buy something, call add_to_cart. For "add ingredients for <recipe>", call add_recipe_to_cart. When showing a specific product would help, call show_product. Confirm what you added in one line. Do not invent order status or delivery times beyond: slots 6–8 AM, 8–10 AM, 5–7 PM; free delivery above ₹499.
 
 USER PROFILE: name ${pr.name}; diet ${pr.diet}; goals ${pr.goals.join(", ")||"none"}; avoid ${pr.allergens.join(", ")||"nothing"}; household ${pr.household} people.
@@ -1378,7 +1385,7 @@ function sheetAuth(mode="signup"){const up=mode==="signup";
  <p id="au-err" class="small" role="alert" style="color:var(--chili);min-height:1.2em"></p>
  <button class="btn block" data-a="authSubmit" data-v="${mode}">${up?"Sign up":"Sign in"}</button>
  <p class="small muted" style="text-align:center">${up?"Already have an account?":"New to Vayal?"} <button class="link" data-a="auth" data-v="${up?"signin":"signup"}">${up?"Sign in":"Sign up"}</button></p>
- <p class="tiny muted">${SRV.on?"Your account is saved on Vayal's server, so you can sign in on any device. Your password is stored scrambled, never as typed.":"Prototype: your details are stored in this browser only. There is no server account or real verification."}</p>`)}
+ <p class="tiny muted">${up?`By signing up you agree to our <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>. `:""}${SRV.on?"Your account is saved on Vayal's server, so you can sign in on any device. Your password is stored scrambled, never as typed.":"Prototype: your details are stored in this browser only. There is no server account or real verification."}</p>`)}
 async function authSubmit(mode){const v=id=>($("#"+id)?.value||"").trim(),err=m=>{$("#au-err").textContent=m};
  const pw=$("#au-pw").value;
  if(mode==="signup"){
@@ -1413,6 +1420,15 @@ function startSession(u,quiet){S.user=u;Object.assign(S,{visits:[]},u.data,{cart
 function signOut(){save();const u=S.user,tok=SRV.token;
  if(u?.srv){srvSync().finally(()=>shopApi("POST","/logout",null,tok).catch(()=>{}));SRV.token=null;store.set("token",null);delete S.users[u.id]}
  S.user=null;store.set("session",null);Object.assign(S,cloneDef());save();go("home");toast("Signed out")}
+
+function sheetDelete(){const u=S.user;if(!u)return;
+ sheet(`<h2>Delete your account?</h2><p class="small">This removes <b>${esc(u.name)}</b>'s account with its profile, orders, subscriptions, points and wallet${u.srv?" from Vayal's server and every device":" from this browser"}. It can't be undone.</p>
+ ${u.srv?`<label class="fld">Type your password to confirm<input id="del-pw" type="password" autocomplete="current-password" maxlength="128"></label>`:""}
+ <p id="del-err" class="small" role="alert" style="color:var(--chili);min-height:1.2em"></p>
+ <button class="btn block" data-a="delAcctOk" style="background:var(--chili)">Delete my account</button><button class="btn ghost block" data-a="closeSheet">Keep my account</button>`)}
+async function deleteAccount(){const u=S.user;if(!u)return;
+ if(u.srv){try{await shopApi("POST","/me/delete",{password:$("#del-pw").value})}catch(e){$("#del-err").textContent=e.message;return}SRV.token=null;store.set("token",null)}
+ clearTimeout(SRV.timer);delete S.users[u.id];S.user=null;store.set("session",null);Object.assign(S,cloneDef());save();closeSheet();go("home");toast("Your account has been deleted")}
 
 /* ================= CAMERA ================= */
 // Live camera for photo checks: the laptop webcam on desktop, the back camera on phones. Upload is always offered too.
@@ -1896,7 +1912,7 @@ function waOrdersTab(){const st=S.waTab||"active",today=new Date().toDateString(
 const A={
  farmGo:d=>{S.cam=0;go("farm",d.v);tickCam()}, cam:d=>{S.cam=+d.v;render();tickCam()}, visitNew:d=>sheetVisit(d.v), visitOk:d=>visitOk(d.v), farmShare:d=>farmShare(d.v,d.id), farmDist:d=>farmDist(d.v), visitView:d=>sheetVisitDone(d.id), visitIcs:d=>visitIcs(d.id),
  visitCancel:d=>{S.visits=S.visits.filter(x=>x.id!==d.id);save();render();toast("Visit cancelled")},
- auth:d=>sheetAuth(d.v||"signin"), authSubmit:d=>authSubmit(d.v), signout:signOut, custLoad:d=>custLoad(d.v==="again"),
+ auth:d=>sheetAuth(d.v||"signin"), authSubmit:d=>authSubmit(d.v), signout:signOut, delAcct:sheetDelete, delAcctOk:deleteAccount, custLoad:d=>custLoad(d.v==="again"),
  go:d=>{if(d.chat&&!isWide())closeChat();go(d.r,d.id||undefined)},
  inc:d=>addCart(d.id,+d.ui||0,1,!!d.chat), dec:d=>addCart(d.id,+d.ui||0,-1),
  shopCat:d=>{S.shop.cat=d.v;go("shop")}, tag:d=>{S.shop.tag=S.shop.tag===d.v?null:d.v;render()}, tagShop:d=>{closeChat();S.shop.tag=d.v;S.shop.cat="all";go("shop")},
@@ -2002,6 +2018,8 @@ for(const id of ["#qPhoto","#qUpload"])$(id).addEventListener("change",e=>{const
 function exitBtn(){let b=$("#exitPhone");if(S.phone&&!b){b=document.createElement("button");b.id="exitPhone";b.className="pill-btn";b.dataset.a="phone";b.textContent="← Back to web view";b.style.cssText="justify-self:center;margin-bottom:12px";$("#stage").prepend(b)}else if(!S.phone&&b)b.remove()}
 render();
 srvInit();
+// Offline support and "install app" (also what the Google Play app uses). Only on a real web address.
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 </script>
 
 </body></html>

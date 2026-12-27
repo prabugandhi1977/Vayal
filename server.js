@@ -102,6 +102,7 @@ app.post("/api/chat", express.json({ limit: "400kb" }), guard, async (req, res) 
 
   res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
+  res.flushHeaders(); // some hosts (e.g. Netlify) need headers within 20 s, before the model's first words
   const send = (obj) => res.write(JSON.stringify(obj) + "\n");
 
   const stream = client.beta.messages.stream({
@@ -140,6 +141,14 @@ app.post("/api/json", express.json({ limit: "8mb" }), guard, async (req, res) =>
   }
   content.push({ type: "text", text: prompt + "\n\nReply with only the JSON, no other text." });
 
+  // Send headers now and a space every few seconds while the model works: some hosts (e.g. Netlify) need headers
+  // within 20 s. Leading whitespace is valid JSON, so the reply is always 200 and errors travel as {code}.
+  res.status(200).set({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  res.flushHeaders();
+  const beat = setInterval(() => res.write(" "), 5000);
+  const reply = (body) => { clearInterval(beat); res.end(JSON.stringify(body)); };
+  res.on("close", () => clearInterval(beat));
+
   try {
     const msg = await client.beta.messages.stream({
       model: MODEL,
@@ -150,15 +159,15 @@ app.post("/api/json", express.json({ limit: "8mb" }), guard, async (req, res) =>
       system: SCOPE,
       messages: [{ role: "user", content }],
     }).finalMessage();
-    if (msg.stop_reason === "refusal") return res.status(422).json({ code: "refused" });
+    if (msg.stop_reason === "refusal") return reply({ code: "refused" });
     const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
     const match = text.match(/[\[{][\s\S]*[\]}]/);
-    if (!match) return res.status(502).json({ code: "bad_output" });
-    res.json({ json: JSON.parse(match[0]) });
+    if (!match) return reply({ code: "bad_output" });
+    reply({ json: JSON.parse(match[0]) });
   } catch (err) {
-    if (err instanceof SyntaxError) return res.status(502).json({ code: "bad_output" });
+    if (err instanceof SyntaxError) return reply({ code: "bad_output" });
     console.error("json error:", err.status ?? "", err.message);
-    res.status(err instanceof Anthropic.RateLimitError ? 429 : 502).json({ code: errorCode(err), upstream: err.status ?? null, detail: String(err.message || "").slice(0, 300) });
+    reply({ code: errorCode(err), upstream: err.status ?? null, detail: String(err.message || "").slice(0, 300) });
   }
 });
 

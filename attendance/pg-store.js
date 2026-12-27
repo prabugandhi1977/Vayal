@@ -17,7 +17,7 @@ export class PgStore {
       if (!m) throw Object.assign(new Error("Invalid URL"), { code: "ERR_INVALID_URL" });
       url = m[0];
     }
-    this.pool = pool || new pg.Pool({ connectionString: url, max: 3, connectionTimeoutMillis: 15000 });
+    this.pool = pool || new pg.Pool({ connectionString: url, max: 3, connectionTimeoutMillis: 15000, idleTimeoutMillis: 30000 }) // hosts such as Netlify drop connections idle for 60 s;
     this.data = EMPTY();
     this._queue = Promise.resolve();
   }

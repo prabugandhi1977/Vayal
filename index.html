@@ -1164,7 +1164,7 @@ async function serverSample(){
  sample.limits=async()=>({tools:true,images:{mediaTypes:["image/jpeg","image/png","image/webp","image/gif"]}});
  sample.json=async(prompt,opts={})=>{const image=opts.images?await toImage(Array.isArray(opts.images)?opts.images[0]:opts.images):undefined;
   let res;try{res=await fetch("api/json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,image})})}catch(e){throw fail("network")}
-  const b=await res.json().catch(()=>({}));if(!res.ok)throw fail(b.code||"upstream_error");return b.json};
+  const b=await res.json().catch(()=>({}));if(!res.ok||(b.code&&b.json===undefined))throw fail(b.code||"upstream_error");return b.json};
  return sample;
 }
 let aiOff=false, ctl=null;

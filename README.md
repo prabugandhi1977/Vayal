@@ -42,7 +42,7 @@ Netlify serves the storefront, product photos and attendance pages from its CDN 
 1. In Netlify: **Add new project → Import an existing project → GitHub**, pick this repo. The build settings come from `netlify.toml`.
 2. **Project configuration → Environment variables**, scope **Functions**:
    - `ANTHROPIC_API_KEY`: your Anthropic key (mark it secret)
-   - for attendance: `ATTENDANCE_DATABASE_URL` (a Postgres address, e.g. a free Neon database; Netlify has no disk to keep data on), `ATTENDANCE_ADMIN_KEY`, and `ATTENDANCE_SECRET` (any long random text). The other settings in the tables are optional.
+   - for customer accounts and attendance: `ATTENDANCE_DATABASE_URL` (or `SHOP_DATABASE_URL` for accounts only) (a Postgres address, e.g. a free Neon database; Netlify has no disk to keep data on), `ATTENDANCE_ADMIN_KEY`, `ATTENDANCE_SECRET` (any long random text), and `SHOP_ADMIN_KEY` for the owner's customer list. The other settings in the tables are optional.
 3. **Deploys → Trigger deploy**, because functions only see variables from the next deploy.
 4. Make sure visitors don't need a Netlify login: **Team settings → Access & security → Visitor access**, protect deploy previews only, not production.
 
@@ -51,6 +51,25 @@ Differences from Render: the HR live map refreshes every 15 seconds instead of s
 ## Deploy on Render
 
 Choose **New → Blueprint**, pick this repo, and paste your Anthropic API key when asked for `ANTHROPIC_API_KEY`. Render runs `server.js` (see `render.yaml`).
+
+## Customer accounts
+
+When the site has a database, customer accounts are saved on the server (`shop/index.js`, at `/api/shop`):
+- **Sign up and sign in:** passwords are checked on the server and stored scrambled with scrypt, never as typed. A sign-in lasts 60 days per device.
+- **Saved data:** each customer's profile, orders, subscriptions, meal plan, points and wallet follow them to any device. The browser keeps a copy, so the app opens instantly.
+- **Moving old accounts:** an account made earlier in one browser moves to the server, with its orders, the first time that customer signs in.
+- **Owner list:** the shop owner sees all customers and their orders under **Admin → Customers**, with the key set in `SHOP_ADMIN_KEY`.
+
+| Variable | Purpose |
+|---|---|
+| `SHOP_DATABASE_URL` | Postgres address. Falls back to `ATTENDANCE_DATABASE_URL`, then `DATABASE_URL`, so one free database can serve both. |
+| `SHOP_ADMIN_KEY` | Owner key for the customer list. Leave it empty to turn the list off. |
+
+Without a database (GitHub Pages, opening the file), accounts stay in the visitor's browser, as before.
+
+## Product photos
+
+`assets/products` holds WebP photos, at most 720 px, about 1.2 MB for all 42. To add more, put JPG or PNG files there and run `python3 scripts/shrink-photos.py`. It converts them and updates `index.html` and `sources.json`.
 
 ## Attendance (face + location)
 

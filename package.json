@@ -7,7 +7,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test attendance/test/*.test.js",
+    "test": "node --test attendance/test/*.test.js shop/test/*.test.js",
     "attendance": "node attendance/standalone.js",
     "build:netlify": "node scripts/build-netlify.mjs"
   },

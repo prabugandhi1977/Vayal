@@ -663,7 +663,7 @@ function applyTheme(){const r=document.documentElement;if(S.theme==="auto")r.rem
 applyTheme();
 try{const sid=sessionStorage.getItem("vayal:adminSession");if(sid){const x=sid==="owner"?ADM.owner&&{id:"owner",name:ADM.owner.name,role:"owner"}:ADM.staff.find(s=>s.id===sid);if(x)S.admin={id:x.id,name:x.name,role:x.role}}}catch(e){}
 {const sid=store.get("session",null);if(sid&&S.users[sid])S.user=S.users[sid]}
-function save(){store.set("lang",S.lang);store.set("cart",S.cart);store.set("profile",S.profile);store.set("orders",S.orders);store.set("subs",S.subs);store.set("plan",S.plan);store.set("points",S.points);store.set("wallet",S.wallet);store.set("visits",S.visits);if(S.user){S.user.data={profile:S.profile,orders:S.orders,subs:S.subs,plan:S.plan,points:S.points,wallet:S.wallet,visits:S.visits};S.users[S.user.id]=S.user;store.set("users",S.users)}}
+function save(){store.set("lang",S.lang);store.set("cart",S.cart);store.set("profile",S.profile);store.set("orders",S.orders);store.set("subs",S.subs);store.set("plan",S.plan);store.set("points",S.points);store.set("wallet",S.wallet);store.set("visits",S.visits);if(S.user){S.user.data={profile:S.profile,orders:S.orders,subs:S.subs,plan:S.plan,points:S.points,wallet:S.wallet,visits:S.visits};S.users[S.user.id]=S.user;store.set("users",S.users);if(S.user.srv)srvQueue()}}
 
 /* ================= I18N ================= */
 const T={
@@ -686,7 +686,7 @@ const nm=o=>S.lang==="ta"?o.ta:o.en; const nm2=o=>S.lang==="ta"?o.en:o.ta;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
-const PRODUCT_PHOTOS={"tomato":"assets/products/tomato.png","shallot":"assets/products/shallot.png","brinjal":"assets/products/brinjal.png","carrot":"assets/products/carrot.png","rawbanana":"assets/products/rawbanana-product.jpg","nendran":"assets/products/nendran.png","lemon":"assets/products/lemon.png","coconut":"assets/products/coconut-product.jpg","a2milk":"assets/products/a2milk.png","curd":"assets/products/curd-product.png","ghee":"assets/products/ghee-product.png","paneer":"assets/products/paneer-product.jpg","mathi":"assets/products/mathi-product.jpg","eral":"assets/products/eral.png","nattukozhi":"assets/products/nattukozhi-product.png","chickenbreast":"assets/products/chickenbreast-product.jpg","goatmutton":"assets/products/goatmutton.png","muttonkeema":"assets/products/muttonkeema.png","lambleg":"assets/products/lambleg-product.jpg","eggs":"assets/products/eggs.png","groundnut":"assets/products/groundnut.png","gingelly":"assets/products/gingelly-product.jpg","groundnutoil":"assets/products/groundnutoil-product.png","coconutoil":"assets/products/coconutoil-product.jpg","turmeric":"assets/products/turmeric-product.png","pepper":"assets/products/pepper-product.png","honey":"assets/products/honey.png","drumstick":"assets/products/drumstick-product.png","moringaleaf":"assets/products/moringaleaf-product.jpg","okra":"assets/products/okra-product.png","amaranth":"assets/products/amaranth-product.jpg","curryleaf":"assets/products/curryleaf-product.jpg","guava":"assets/products/guava.jpg","vanjaram":"assets/products/vanjaram-product.jpg","ragi":"assets/products/ragi-product.jpg","kambu":"assets/products/kambu-product.png","thinai":"assets/products/thinai-product.png","mappillai":"assets/products/mappillai-product.jpg","toor":"assets/products/toor-product.jpg","moong":"assets/products/moong-product.jpg","blackchana":"assets/products/blackchana-product.png","karupatti":"assets/products/karupatti-product.jpg"};
+const PRODUCT_PHOTOS={"tomato":"assets/products/tomato.webp","shallot":"assets/products/shallot.webp","brinjal":"assets/products/brinjal.webp","carrot":"assets/products/carrot.webp","rawbanana":"assets/products/rawbanana-product.webp","nendran":"assets/products/nendran.webp","lemon":"assets/products/lemon.webp","coconut":"assets/products/coconut-product.webp","a2milk":"assets/products/a2milk.webp","curd":"assets/products/curd-product.webp","ghee":"assets/products/ghee-product.webp","paneer":"assets/products/paneer-product.webp","mathi":"assets/products/mathi-product.webp","eral":"assets/products/eral.webp","nattukozhi":"assets/products/nattukozhi-product.webp","chickenbreast":"assets/products/chickenbreast-product.webp","goatmutton":"assets/products/goatmutton.webp","muttonkeema":"assets/products/muttonkeema.webp","lambleg":"assets/products/lambleg-product.webp","eggs":"assets/products/eggs.webp","groundnut":"assets/products/groundnut.webp","gingelly":"assets/products/gingelly-product.webp","groundnutoil":"assets/products/groundnutoil-product.webp","coconutoil":"assets/products/coconutoil-product.webp","turmeric":"assets/products/turmeric-product.webp","pepper":"assets/products/pepper-product.webp","honey":"assets/products/honey.webp","drumstick":"assets/products/drumstick-product.webp","moringaleaf":"assets/products/moringaleaf-product.webp","okra":"assets/products/okra-product.webp","amaranth":"assets/products/amaranth-product.webp","curryleaf":"assets/products/curryleaf-product.webp","guava":"assets/products/guava.webp","vanjaram":"assets/products/vanjaram-product.webp","ragi":"assets/products/ragi-product.webp","kambu":"assets/products/kambu-product.webp","thinai":"assets/products/thinai-product.webp","mappillai":"assets/products/mappillai-product.webp","toor":"assets/products/toor-product.webp","moong":"assets/products/moong-product.webp","blackchana":"assets/products/blackchana-product.webp","karupatti":"assets/products/karupatti-product.webp"};
 function productPhoto(p,inline=false){
  const src=PRODUCT_PHOTOS[p.id];
  if(!src)return `<span role="img" aria-label="${esc(p.en)}">${p.e}</span>`;
@@ -1341,7 +1341,28 @@ function visitIcs(id){const b=S.visits.find(x=>x.id===id),f=b&&FARMS[b.farm];if(
  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Vayal//EN","BEGIN:VEVENT","UID:"+b.id+"@vayal","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),`DTSTART;TZID=Asia/Kolkata:${d}T${st[0]}`,`DTEND;TZID=Asia/Kolkata:${d}T${st[1]}`,"SUMMARY:Farm visit · "+f.name,"LOCATION:"+f.name+", "+f.loc,"DESCRIPTION:Ref "+b.id+" "+mapsUrl(f),"END:VEVENT","END:VCALENDAR"].join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download=b.id+".ics";document.body.append(a);a.click();a.remove()}
 
-/* ================= ACCOUNTS (prototype: kept in this browser only, not secure) ================= */
+/* ================= ACCOUNTS =================
+   With a database behind the site (/api/shop answers), accounts live on the server: passwords are checked there,
+   and each customer's profile, orders and subscriptions follow them to any device. This browser keeps a copy so
+   the app opens instantly and works offline. Without a server (GitHub Pages, a file), accounts stay in this browser. */
+const SRV={on:false,token:store.get("token",null),timer:null,sent:""};
+async function shopApi(method,path,body,token=SRV.token,keepalive=false){
+ const r=await fetch("/api/shop"+path,{method,keepalive,headers:{"content-type":"application/json",...(token?{authorization:"Bearer "+token}:{})},body:body?JSON.stringify(body):undefined});
+ const b=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(b.error||"Something went wrong. Please try again."),{status:r.status,code:b.code});return b}
+const srvUser=u=>({id:u.id,name:u.name,phone:u.phone,email:u.email,created:u.created,srv:true,data:u.data||{}});
+function srvDrop(){const u=S.user;SRV.token=null;store.set("token",null);if(u?.srv){S.user=null;delete S.users[u.id];store.set("session",null);Object.assign(S,cloneDef());save();render();toast("Please sign in again")}}
+function srvQueue(){if(!SRV.on||!SRV.token)return;clearTimeout(SRV.timer);SRV.timer=setTimeout(srvSync,800)}
+function srvSync(keepalive=false){clearTimeout(SRV.timer);if(!SRV.on||!SRV.token||!S.user?.srv)return Promise.resolve();
+ const data=S.user.data,j=JSON.stringify(data);if(j===SRV.sent)return Promise.resolve();
+ return shopApi("PUT","/me/data",{data},SRV.token,keepalive).then(()=>{SRV.sent=j}).catch(e=>{if(e.status===401)srvDrop()})}
+addEventListener("pagehide",()=>srvSync(true));
+async function srvInit(){if(location.protocol==="file:")return;
+ try{SRV.on=(await fetch("/api/shop/health")).ok}catch(e){SRV.on=false}
+ if(!SRV.on||!SRV.token)return;
+ try{const{user}=await shopApi("GET","/me");const u=srvUser(user);SRV.sent=JSON.stringify(u.data);
+  if(S.user?.id===u.id){S.user=u;Object.assign(S,u.data);S.users[u.id]=u;store.set("users",S.users);render()}else{afterAuth=null;startSession(u,true)}}
+ catch(e){if(e.status===401)srvDrop()}}
+
 let afterAuth=null;
 const digits=v=>String(v||"").replace(/\D/g,"").replace(/^91(?=\d{10}$)/,"");
 async function hashPw(salt,pw){const data=new TextEncoder().encode(salt+":"+pw);
@@ -1357,7 +1378,7 @@ function sheetAuth(mode="signup"){const up=mode==="signup";
  <p id="au-err" class="small" role="alert" style="color:var(--chili);min-height:1.2em"></p>
  <button class="btn block" data-a="authSubmit" data-v="${mode}">${up?"Sign up":"Sign in"}</button>
  <p class="small muted" style="text-align:center">${up?"Already have an account?":"New to Vayal?"} <button class="link" data-a="auth" data-v="${up?"signin":"signup"}">${up?"Sign in":"Sign up"}</button></p>
- <p class="tiny muted">Prototype: your details are stored in this browser only. There is no server account or real verification.</p>`)}
+ <p class="tiny muted">${SRV.on?"Your account is saved on Vayal's server, so you can sign in on any device. Your password is stored scrambled, never as typed.":"Prototype: your details are stored in this browser only. There is no server account or real verification."}</p>`)}
 async function authSubmit(mode){const v=id=>($("#"+id)?.value||"").trim(),err=m=>{$("#au-err").textContent=m};
  const pw=$("#au-pw").value;
  if(mode==="signup"){
@@ -1366,21 +1387,32 @@ async function authSubmit(mode){const v=id=>($("#"+id)?.value||"").trim(),err=m=
   if(!/^[6-9]\d{9}$/.test(phone))return err("Enter a 10-digit Indian mobile number.");
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return err("Enter a valid email.");
   if(pw.length<6)return err("Password needs at least 6 characters.");
+  const d=cloneDef();d.profile.name=name;
+  const fresh={profile:d.profile,orders:[],subs:[],plan:{0:{b:null,m:null},1:{b:null,m:null},2:{b:null,m:null},3:{b:null,m:null},4:{b:null,m:null},5:{b:null,m:null},6:{b:null,m:null}},points:0,wallet:0,visits:[]};
+  if(SRV.on){try{const r=await shopApi("POST","/signup",{name,phone,email,password:pw,data:fresh});SRV.token=r.token;store.set("token",r.token);const u=srvUser(r.user);SRV.sent=JSON.stringify(u.data);startSession(u);toast("Welcome to Vayal, "+name.split(" ")[0])}catch(e){err(e.message)}return}
   if(Object.values(S.users).some(u=>u.email===email||u.phone===phone))return err("An account with this email or mobile already exists. Sign in instead.");
   const salt=Math.random().toString(36).slice(2),id="u"+Date.now().toString(36);
-  const d=cloneDef();d.profile.name=name;
   const u={id,name,phone,email,salt,hash:await hashPw(salt,pw),created:Date.now(),
    data:{profile:d.profile,orders:[],subs:[],plan:{0:{b:null,m:null},1:{b:null,m:null},2:{b:null,m:null},3:{b:null,m:null},4:{b:null,m:null},5:{b:null,m:null},6:{b:null,m:null}},points:0,wallet:0,visits:[]}};
   S.users[id]=u;startSession(u);toast("Welcome to Vayal, "+name.split(" ")[0]);
  }else{
   const idv=v("au-id").toLowerCase(),ph=digits(idv);
-  const u=Object.values(S.users).find(x=>x.email===idv||(ph&&x.phone===ph));
+  const u=Object.values(S.users).find(x=>!x.srv&&(x.email===idv||(ph&&x.phone===ph)));
+  if(SRV.on){let r;
+   try{r=await shopApi("POST","/login",{id:idv,password:pw})}catch(e){
+    // An account made earlier in this browser only: move it, with its orders, to the server.
+    if(e.code==="bad_login"&&u&&u.hash===await hashPw(u.salt,pw)){
+     try{r=await shopApi("POST","/signup",{name:u.name,phone:u.phone,email:u.email,password:pw,data:u.data});delete S.users[u.id];toast("Your account is now saved on Vayal's server")}catch(e2){return err(e2.code==="exists"?e.message:e2.message)}
+    }else return err(e.message)}
+   SRV.token=r.token;store.set("token",r.token);const su=srvUser(r.user);SRV.sent=JSON.stringify(su.data);startSession(su);toast("Welcome back, "+su.name.split(" ")[0]);return}
   if(!u||u.hash!==await hashPw(u.salt,pw))return err("Email, mobile or password is incorrect.");
   startSession(u);toast("Welcome back, "+u.name.split(" ")[0]);
  }}
-function startSession(u){S.user=u;Object.assign(S,{visits:[]},u.data,{cart:S.cart});store.set("session",u.id);save();closeSheet();
+function startSession(u,quiet){S.user=u;Object.assign(S,{visits:[]},u.data,{cart:S.cart});store.set("session",u.id);save();if(!quiet)closeSheet();
  const next=afterAuth;afterAuth=null;render();if(next)next()}
-function signOut(){save();S.user=null;store.set("session",null);Object.assign(S,cloneDef());save();go("home");toast("Signed out")}
+function signOut(){save();const u=S.user,tok=SRV.token;
+ if(u?.srv){srvSync().finally(()=>shopApi("POST","/logout",null,tok).catch(()=>{}));SRV.token=null;store.set("token",null);delete S.users[u.id]}
+ S.user=null;store.set("session",null);Object.assign(S,cloneDef());save();go("home");toast("Signed out")}
 
 /* ================= CAMERA ================= */
 // Live camera for photo checks: the laptop webcam on desktop, the back camera on phones. Upload is always offered too.
@@ -1703,12 +1735,13 @@ function vAdmin(){
   <label class="fld">Who are you?<select id="ad-who">${people.map(x=>`<option value="${x.id}">${esc(x.name)} · ${ROLES[x.role].en}</option>`).join("")}</select></label>
   <label class="fld">PIN<input id="ad-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
   <p id="ad-err" class="small" role="alert" style="color:var(--chili);min-height:1.2em"></p><button class="btn" data-a="admLogin">Sign in</button></section>${demo}`}
- const tabs=[["orders","send","WhatsApp orders"],["stock","grid","Products & stock"],...(can("add")?[["add","sprout","Add a variety"]]:[]),...(can("staff")?[["staff","user","Staff & roles"]]:[]),["log","clock","Activity"]];
+ const tabs=[["orders","send","WhatsApp orders"],["stock","grid","Products & stock"],...(can("add")?[["add","sprout","Add a variety"]]:[]),...(can("staff")?[["staff","user","Staff & roles"],["customers","user","Customers"]]:[]),["log","clock","Activity"]];
  const tab=tabs.some(x=>x[0]===S.route.id)?S.route.id:"orders";
  const bar=`<div class="between" style="flex-wrap:wrap"><span class="small">Signed in as <b>${esc(S.admin.name)}</b> · <span class="chip good">${ROLES[S.admin.role].en}</span> <span class="muted">(${ROLE_TXT[S.admin.role]})</span></span><button class="link" data-a="admOut">Sign out of admin</button></div>
   <div class="ptabs" role="tablist">${tabs.map(([k,i,l])=>`<button role="tab" data-a="side" data-r="admin" data-id="${k}" aria-selected="${tab===k}">${svg(i)}${l}</button>`).join("")}</div>`;
  let body="";
  if(tab==="orders")body=waOrdersTab();
+ if(tab==="customers")body=customersTab();
  if(tab==="stock"){const q=(S.adm.q||"").toLowerCase(),c=S.adm.cat||"all";
   const list=Object.values(ALL_P).filter(p=>!p.removed&&(c==="all"||p.cat===c)&&(!q||(p.en+" "+p.ta+" "+p.al).toLowerCase().includes(q)));
   const removed=Object.values(ALL_P).filter(p=>p.removed),oosN=P.filter(p=>p.oos||p.oosU.length).length;
@@ -1821,6 +1854,20 @@ function waMsg(w,kind){const upi=ADM.wa.upi,hi=`வணக்கம் ${w.name.s
   cancelled:`${hi} Sorry, we've had to cancel order ${w.id}${w.reason?`: ${w.reason}`:""}. Any amount paid will be refunded.`,
   unavailable:`${hi} For order ${w.id}: ${w.items.filter(i=>isOOS(PM[i.pid],i.ui)).map(waItemName).join(", ")} ${w.items.filter(i=>isOOS(PM[i.pid],i.ui)).length>1?"are":"is"} out of stock today. Shall we remove ${w.items.filter(i=>isOOS(PM[i.pid],i.ui)).length>1?"them":"it"} or replace with something similar?`,
   packing:`Packing list · ${w.id} · ${w.name}\n${list}\nDeliver to: ${w.address||"—"}\nSlot: ${w.slot}`})[kind]}
+/* Owner view of customer accounts saved on the server (/api/shop/admin/customers, needs SHOP_ADMIN_KEY). */
+function customersTab(){
+ if(!SRV.on)return `<section class="card pad"><h2>Customers</h2><p class="small muted">On this site, customer accounts are kept in each customer's own browser, so there is no shared list. Connect a database (SHOP_DATABASE_URL or ATTENDANCE_DATABASE_URL) to save accounts on the server.</p></section>`;
+ const c=S.cust;
+ if(!c?.list)return `<section class="card pad" style="display:grid;gap:10px;max-width:440px"><h2>Customers</h2><p class="small muted">Enter the owner key (SHOP_ADMIN_KEY on the server) to see customer accounts and their orders.</p>
+  <label class="fld">Owner key<input id="cu-key" type="password" autocomplete="off" maxlength="200"></label><p id="cu-err" class="small" role="alert" style="color:var(--chili);min-height:1.2em">${esc(c?.err||"")}</p>
+  <button class="btn" data-a="custLoad">Show customers</button></section>`;
+ const L=c.list,stageTxt=o=>o.stage>=4?"Delivered":"In progress";
+ const rows=L.map(u=>{const os=(u.orders||[]).slice().sort((a,b)=>(b.date||0)-(a.date||0)),spent=os.reduce((n,o)=>n+(+o.total||0),0),last=os[0];
+  return `<tr><td><b>${esc(u.name)}</b><div class="tiny muted">Joined ${new Date(u.created).toLocaleDateString("en-IN")}</div></td><td><a href="tel:+91${esc(u.phone)}">${esc(u.phone)}</a><div class="tiny muted">${esc(u.email)}</div></td><td>${os.length}</td><td>${inr(spent)}</td><td>${last?`${esc(last.id||"")} · ${new Date(last.date).toLocaleDateString("en-IN")}<div class="tiny muted">${inr(+last.total||0)} · ${stageTxt(last)}</div>`:"—"}</td><td>${(u.subs||[]).filter(x=>x.status==="active").length}</td></tr>`}).join("");
+ return `<section class="card pad" style="display:grid;gap:10px"><div class="between"><h2>Customers <span class="muted small">(${L.length})</span></h2><button class="link" data-a="custLoad" data-v="again">Refresh</button></div>
+  ${L.length?`<div class="scroll-x"><table class="tbl"><thead><tr><th>Name</th><th>Contact</th><th>Orders</th><th>Spent</th><th>Last order</th><th>Subscriptions</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="small muted">No customer accounts yet.</p>`}</section>`}
+async function custLoad(again){const key=again?S.cust?.key:($("#cu-key")?.value||"").trim();if(!key)return;
+ try{const r=await shopApi("GET","/admin/customers",null,key);S.cust={key,list:r.customers}}catch(e){S.cust={err:e.status===404?"Customer lists are off: set SHOP_ADMIN_KEY on the server.":e.message}}render()}
 function waOrdersTab(){const st=S.waTab||"active",today=new Date().toDateString();
  const counts=Object.fromEntries(WA_ST.map(([k])=>[k,ADM.wo.filter(w=>w.status===k).length]));
  const active=ADM.wo.filter(w=>!["delivered","cancelled"].includes(w.status)),list=st==="active"?active:ADM.wo.filter(w=>w.status===st);
@@ -1849,7 +1896,7 @@ function waOrdersTab(){const st=S.waTab||"active",today=new Date().toDateString(
 const A={
  farmGo:d=>{S.cam=0;go("farm",d.v);tickCam()}, cam:d=>{S.cam=+d.v;render();tickCam()}, visitNew:d=>sheetVisit(d.v), visitOk:d=>visitOk(d.v), farmShare:d=>farmShare(d.v,d.id), farmDist:d=>farmDist(d.v), visitView:d=>sheetVisitDone(d.id), visitIcs:d=>visitIcs(d.id),
  visitCancel:d=>{S.visits=S.visits.filter(x=>x.id!==d.id);save();render();toast("Visit cancelled")},
- auth:d=>sheetAuth(d.v||"signin"), authSubmit:d=>authSubmit(d.v), signout:signOut,
+ auth:d=>sheetAuth(d.v||"signin"), authSubmit:d=>authSubmit(d.v), signout:signOut, custLoad:d=>custLoad(d.v==="again"),
  go:d=>{if(d.chat&&!isWide())closeChat();go(d.r,d.id||undefined)},
  inc:d=>addCart(d.id,+d.ui||0,1,!!d.chat), dec:d=>addCart(d.id,+d.ui||0,-1),
  shopCat:d=>{S.shop.cat=d.v;go("shop")}, tag:d=>{S.shop.tag=S.shop.tag===d.v?null:d.v;render()}, tagShop:d=>{closeChat();S.shop.tag=d.v;S.shop.cat="all";go("shop")},
@@ -1954,6 +2001,7 @@ $("#photoInput").addEventListener("change",e=>{const f=e.target.files[0];if(f)re
 for(const id of ["#qPhoto","#qUpload"])$(id).addEventListener("change",e=>{const f=e.target.files[0];if(f)handlePhoto(f,e.target.dataset.mode)});
 function exitBtn(){let b=$("#exitPhone");if(S.phone&&!b){b=document.createElement("button");b.id="exitPhone";b.className="pill-btn";b.dataset.a="phone";b.textContent="← Back to web view";b.style.cssText="justify-self:center;margin-bottom:12px";$("#stage").prepend(b)}else if(!S.phone&&b)b.remove()}
 render();
+srvInit();
 </script>
 
 </body></html>
